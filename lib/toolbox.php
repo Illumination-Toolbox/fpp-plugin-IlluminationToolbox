@@ -34,7 +34,7 @@
 
 if (!defined('ITB_PLUGIN')) {
 	define('ITB_PLUGIN', 'fpp-plugin-IlluminationToolbox');
-	define('ITB_PLUGIN_VERSION', '1.6.2');
+	define('ITB_PLUGIN_VERSION', '1.6.3');
 	/** The Illumination Toolbox Terms of Service (dated) a person agrees to when linking. */
 	define('ITB_TERMS_VERSION', '2026-10-04');
 	define('ITB_TERMS_URL', 'https://www.illuminationtoolbox.com/terms');
@@ -90,9 +90,33 @@ function itb_set($name, $value)
 	WriteSettingToFile($name, $clean, ITB_PLUGIN);
 }
 
+/**
+ * Whether a toolbox address may carry the pairing code and the device token:
+ * https:// to any host, or plain http:// only to this player itself
+ * (localhost, 127.x, ::1) for testing against a local toolbox. Anything
+ * else would send the token in cleartext.
+ */
+function itb_api_base_allowed($url)
+{
+	if (!is_string($url))
+		return false;
+	if (preg_match('#^https://[^\s/@]+(/[^\s]*)?$#i', $url) === 1)
+		return true;
+	return preg_match('#^http://(localhost|127(\.[0-9]{1,3}){3}|\[::1\])(:[0-9]{1,5})?(/[^\s]*)?$#i', $url) === 1;
+}
+
+/**
+ * The toolbox address. A hand-edited setting that fails
+ * itb_api_base_allowed() is ignored in favour of the default, so a token
+ * never goes out over plain http to another machine.
+ */
 function itb_api_base()
 {
-	return rtrim(itb_setting('apiBaseUrl', ITB_DEFAULT_API), '/');
+	$url = rtrim(itb_setting('apiBaseUrl', ITB_DEFAULT_API), '/');
+	if (itb_api_base_allowed($url))
+		return $url;
+	itb_log('apiBaseUrl ' . $url . ' is not https://; using ' . ITB_DEFAULT_API . ' instead');
+	return ITB_DEFAULT_API;
 }
 
 function itb_now()
@@ -411,6 +435,8 @@ function itb_is_secret_key($key)
 
 function itb_redact($value)
 {
+	if (is_string($value))
+		return itb_redact_string($value);
 	if (!is_array($value))
 		return $value;
 
@@ -422,6 +448,34 @@ function itb_redact($value)
 			$out[$key] = itb_redact($item);
 	}
 	return $out;
+}
+
+/**
+ * The second pass, by value rather than key: a credential under a neutral
+ * key name still has a recognisable shape. Catches a password inside a URL
+ * (http://user:pass@host, as a proxy or MQTT broker address can be), an
+ * Authorization-style "Bearer ..."/"Basic ..." value, a PEM private key,
+ * a "password=..."/"token: ..." pair inside a longer string such as a
+ * command line or a query string, and a JSON Web Token.
+ */
+function itb_redact_string($value)
+{
+	if ($value === '' || strlen($value) < 8)
+		return $value;
+	$patterns = array(
+		// scheme://user:password@host -> scheme://[redacted]@host
+		'#\b([a-z][a-z0-9+.\-]*://)[^\s/@:]*:[^\s/@]*@#i' => '$1[redacted]@',
+		'#-----BEGIN [A-Z ]*PRIVATE KEY-----.*?(-----END [A-Z ]*PRIVATE KEY-----|$)#s' => '[redacted]',
+		'#\b(Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=\-]{8,}#' => '$1 [redacted]',
+		'#\beyJ[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]*#' => '[redacted]',
+		'#\b((?i:password|passwd|pass|pwd|psk|secret|token|api[_-]?key|apikey|auth))(\s*[=:]\s*)("[^"]*"|\'[^\']*\'|[^\s&;,]+)#' => '$1$2[redacted]',
+	);
+	foreach ($patterns as $pattern => $replacement) {
+		$redacted = preg_replace($pattern, $replacement, $value);
+		if (is_string($redacted))
+			$value = $redacted;
+	}
+	return $value;
 }
 
 /**
@@ -1616,9 +1670,9 @@ function itb_pair($code, $agreedToTerms = false)
 	if ($agreedToTerms !== true)
 		return array('ok' => false, 'error' => 'Tick the box to agree to the Terms of Service and Privacy Policy first.');
 
-	$api = itb_api_base();
-	if (!preg_match('#^https?://[^\s/]+#', $api))
-		return array('ok' => false, 'error' => 'The toolbox address must start with https://.');
+	$api = rtrim(itb_setting('apiBaseUrl', ITB_DEFAULT_API), '/');
+	if (!itb_api_base_allowed($api))
+		return array('ok' => false, 'error' => 'The toolbox address must start with https:// (plain http:// is allowed only to this player itself, for testing).');
 
 	$code = trim((string) $code);
 	if ($code === '')

@@ -27,7 +27,8 @@
 	</ul>
 	<p>
 		Before it leaves the player, every value whose name looks like a credential — password, secret, token,
-		key, PSK — is replaced with <code>[redacted]</code>, FPP's own privacy settings are taken out, and so are
+		key, PSK — is replaced with <code>[redacted]</code>, and so is any value shaped like one under another name
+		(a password inside a URL, a Bearer token, a private key). FPP's own privacy settings are taken out, and so are
 		MAC addresses, serial numbers and hardware uuids. Other plugins' settings files, network interface files
 		and backups are not sent at all. Open <a href="/api/plugin/<?php echo htmlspecialchars(ITB_PLUGIN); ?>/preview" target="_blank" rel="noopener">the preview</a>
 		to read exactly what a send contains.
@@ -84,7 +85,7 @@
 		nothing else. It is stored in the plugin's own data folder, readable only by FPP, and the player swaps it
 		for a fresh one every month, so a linked player stays linked. Removing the player in the toolbox, or
 		signing out all devices there, ends it for good; pair again after that. <strong>Unlink</strong> and
-		uninstalling the plugin delete it.
+		uninstalling the plugin delete it; a Reinstall keeps it, so the player stays linked.
 	</p>
 	<p>
 		FPP has no login by default, so anyone on your network who can open this page can unlink the player or

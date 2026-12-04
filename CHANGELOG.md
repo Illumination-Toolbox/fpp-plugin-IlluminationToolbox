@@ -3,6 +3,24 @@
 The version is `ITB_PLUGIN_VERSION` in `lib/toolbox.php`. FPP's Plugin Manager installs from `main` and
 shows git history as release notes (`releaseNotesStyle: gitHistory`). Reconstructed from git history.
 
+## 1.6.3 — 2026-12-04
+
+- A Reinstall (FPP 10.4+ runs the uninstall script with `FPP_PLUGIN_REINSTALL=1`) keeps the device
+  token, the settings and the send state, so the player stays linked (guidelines §2.12). A real
+  uninstall still deletes them.
+- The toolbox address must be `https://`; plain `http://` is accepted only to the player itself
+  (localhost, 127.x, ::1) for testing. Pairing refuses any other `http://` address, and a hand-edited
+  one is ignored in favour of the default, so the pairing code and device token never go out in
+  cleartext.
+- A second redaction pass by value: a password inside a URL (`http://user:pass@host`), a `Bearer`/
+  `Basic` value, a PEM private key, a JSON Web Token, and `password=…`/`token: …` inside a longer
+  string are replaced with `[redacted]` whatever key they sit under.
+- `pluginInfo.json`: two new `sends` rows naming the full schedule, the config files sent
+  (`co-*`/`ci-*.json`, channel outputs, overlays, display and memory maps, GPIO, command presets,
+  output processors, proxies), network interfaces, cape and port status, uptime and sensors. The
+  `description` is cut to two sentences (the detail stays in the README and About page), and the
+  failover row is lower-cased like the others.
+
 ## 1.6.2 — 2026-10-09
 
 - FPP's privacy settings are recognised by what FPP itself says rather than a list of their names: the

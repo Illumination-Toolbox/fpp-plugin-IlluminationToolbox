@@ -2,7 +2,7 @@
 	"repoName": "fpp-plugin-IlluminationToolbox",
 	"name": "Illumination Toolbox",
 	"author": "James Arrowood (Arrowood Enterprises LLC)",
-	"description": "Links this player to your Illumination Toolbox account and sends its configuration to api.illuminationtoolbox.com: settings (with credentials and FPP's privacy settings removed), channel outputs, schedule, playlists, sequence and music file names, the installed plugin list, hostname and IP addresses, FPP version and hardware model, free disk space, what it is playing at the moment and the playlists scheduled for the next nine days, current warnings, the controllers it sends to and whether they answer, and the systems it has discovered on your network - so the xLights AI and the other toolbox tools can see it when you ask for help. With the Player Failover plugin installed, it also sends that plugin's status so Control Booth can show which player has the show. If you turn on remote requests after linking, anyone signed in to your toolbox account can control this player from anywhere on the internet, without a port being opened: the player keeps a connection open to the toolbox and carries out a fresh snapshot, a light test, flagging fppd for a restart, or switching the show between failover players. MAC addresses and serial numbers are removed on the player before anything leaves it.",
+	"description": "Links this player to your Illumination Toolbox account and sends its configuration (credentials and hardware IDs removed) so the xLights AI and toolbox tools can see it. Optional remote requests let your account ask for a snapshot, light test, restart flag or failover switch.",
 	"homeURL": "https://github.com/Illumination-Toolbox/fpp-plugin-IlluminationToolbox",
 	"srcURL": "https://github.com/Illumination-Toolbox/fpp-plugin-IlluminationToolbox.git",
 	"bugURL": "https://github.com/Illumination-Toolbox/fpp-plugin-IlluminationToolbox/issues",
@@ -17,6 +17,18 @@
 				"to": "api.illuminationtoolbox.com",
 				"what": "setting values without credentials, email addresses or FPP's privacy settings; outputs; warnings",
 				"why": "so the toolbox and its xLights AI can see how your show is set up",
+				"alwaysOn": false
+			},
+			{
+				"to": "api.illuminationtoolbox.com",
+				"what": "the full schedule and config files: co-*/ci-*.json, channel outputs, overlays, display/memory maps",
+				"why": "so the xLights AI can check outputs, universes, overlays and schedule against your xLights setup",
+				"alwaysOn": false
+			},
+			{
+				"to": "api.illuminationtoolbox.com",
+				"what": "GPIO, command presets, output processors, proxies, network interfaces, cape, ports, uptime, sensors",
+				"why": "so the xLights AI can tell a wiring or network problem from a sequence problem",
 				"alwaysOn": false
 			},
 			{
@@ -45,8 +57,8 @@
 			},
 			{
 				"to": "api.illuminationtoolbox.com",
-				"what": "Player failover status, when the Player Failover plugin is installed",
-				"why": "So Control Booth can show which player has the show and let you switch it",
+				"what": "player failover status, when the Player Failover plugin is installed",
+				"why": "so Control Booth can show which player has the show and let you switch it",
 				"alwaysOn": false
 			},
 			{

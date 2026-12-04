@@ -31,8 +31,10 @@ Needs FPP 10 or later.
   plugin installed, a short status of its own (see below).
 
 Before anything leaves the player, any value whose name looks like a
-credential is replaced with `[redacted]`, and MAC addresses, serial numbers
-and hardware uuids are removed. Other plugins' settings files, network
+credential is replaced with `[redacted]`, and so is any value shaped like
+one whatever its name (a password inside a URL such as `http://user:pass@host`,
+a `Bearer` token, a private key, `password=…` in a command line). MAC
+addresses, serial numbers and hardware uuids are removed. Other plugins' settings files, network
 interface files and backups are not read at all. **Status / Control →
 Illumination Toolbox → See exactly what is sent** shows the snapshot as it
 would go.
@@ -115,6 +117,11 @@ FPP and kept out of FPP's backups and crash reports. It can only upload this
 player's snapshot and collect requests for it; it cannot read the account or
 another player. It renews itself while the player stays linked. **Unlink**
 deletes it, and uninstalling the plugin deletes its data folder and settings.
+A **Reinstall** in FPP's Plugin Manager keeps both, so the player stays linked.
+
+The toolbox address (`apiBaseUrl`) must be `https://`. Plain `http://` is
+accepted only to the player itself (`localhost`, `127.0.0.1`, `[::1]`) for
+testing; any other `http://` address is refused at pairing and ignored after.
 
 What the plugin does is logged to `plugin-fpp-plugin-IlluminationToolbox.log`
 in FPP's log viewer: each send, each request and how it went, pairing and
